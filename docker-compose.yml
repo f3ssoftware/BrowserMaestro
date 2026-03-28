@@ -1,0 +1,32 @@
+# Local development — MongoDB with data persisted in a named volume.
+# Copy .env.example → .env and adjust credentials (optional; defaults work for dev).
+#
+#   docker compose up -d
+#   docker compose logs -f mongodb
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: api-browser-maestro-mongo-dev
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-dev}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-devpassword}
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mongosh -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --quiet --eval "db.adminCommand({ ping: 1 })" || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  mongodb_data:
+    name: api-browser-maestro_mongodb_data_dev
